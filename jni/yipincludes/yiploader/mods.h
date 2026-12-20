@@ -1,9 +1,9 @@
 /**
- * Basic logging macros
+ * Handle loading the mods (using the system loader)
  * 
  * -----------------------------------------------------------------------------
  * 
- * This file is part of KnShim. Copyright (c) 2024 - 2025 Knot126.
+ * This file is part of YipLoader. Copyright (c) 2025 - 2026 Knot126.
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,13 +24,4 @@
  * SOFTWARE.
  */
 
-#pragma once
-
-#include <android/log.h>
-
-#define TAG "YipLoader"
-
-#define LogI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
-#define LogW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
-#define LogE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
-#define LogF(...) __android_log_print(ANDROID_LOG_FATAL, TAG, __VA_ARGS__)
+const char *YipLoader_LoadMods(void);

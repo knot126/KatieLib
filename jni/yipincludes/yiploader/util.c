@@ -24,6 +24,17 @@
  * SOFTWARE.
  */
 
+#include <stdlib.h>
+#include <stdio.h>
+#include "log.h"
+
+#ifdef _WIN32
+	#define WIN32_LEAN_AND_MEAN
+	#include <windows.h>
+#endif
+
+#ifdef ANDROID
+
 #include <dlfcn.h>
 
 #include "util.h"
@@ -62,4 +73,44 @@ int YipLoader_GetAppSDK(void) {
 	else {
 		return -1;
 	}
+}
+
+#else
+
+int YipLoader_GetDeviceSDK(void) {
+	/**
+	 * Get the SDK level of the device this app is running on. If less than 24,
+	 * this returns -1.
+	 */
+	
+	return -1;
+}
+
+int YipLoader_GetAppSDK(void) {
+	/**
+	 * Get the target SDK of the currently running app. This may return -1 if
+	 * the system is running target SDK less than 24.
+	 */
+	
+	return -1;
+}
+
+#endif
+
+#define MAX_FATAL_ERROR_MESSAGE_SIZE 2048
+
+void YipLoader_FatalError(const char *format, ...) {
+	char fatal_error_buf[MAX_FATAL_ERROR_MESSAGE_SIZE];
+	va_list args;
+	va_start(args, format);
+	vsnprintf(fatal_error_buf, MAX_FATAL_ERROR_MESSAGE_SIZE, format, args);
+	va_end(args);
+	
+#ifdef _WIN32
+	MessageBoxExA(NULL, fatal_error_buf, "RipLoader (YipLoader Error)", MB_OK | MB_ICONERROR, 0);
+#else
+	LogF("%s", fatal_error_buf);
+#endif
+	
+	exit(EXIT_FAILURE);
 }

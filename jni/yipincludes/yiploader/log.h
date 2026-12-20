@@ -1,9 +1,9 @@
 /**
- * Linear allocator for pre and post ELF extra segment
+ * Basic logging macros
  * 
  * -----------------------------------------------------------------------------
  * 
- * This file is part of YipLoader. Copyright (c) 2024 - 2026 Knot126.
+ * This file is part of KnShim. Copyright (c) 2024 - 2025 Knot126.
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,52 +24,36 @@
  * SOFTWARE.
  */
 
-#include "linear_allocator.h"
-#include "log.h"
+#pragma once
 
-#define LA_ALIGNMENT 8
+#define TAG "YipLoader"
 
-void YipLoader_LinearAllocator_Init(YipLoader_LinearAllocator *self, void *block, size_t size, bool backwards) {
-	self->size = size;
-	self->backwards = backwards;
-	
-	if (backwards) {
-		self->block = block + size;
-	}
-	else {
-		self->block = block;
-	}
+#ifdef ANDROID
+
+#include <android/log.h>
+
+#define LogI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
+#define LogW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
+#define LogE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
+#define LogF(...) __android_log_print(ANDROID_LOG_FATAL, TAG, __VA_ARGS__)
+
+#else
+
+#include <stdarg.h>
+#include <stdio.h>
+
+static inline void __log__(const char *type, const char *format, ...) {
+	va_list args;
+	va_start(args, format);
+	fprintf(stderr, "[%s] YipLoader: ", type);
+	vfprintf(stderr, format, args);
+	fprintf(stderr, "\n");
+	va_end(args);
 }
 
-void *YipLoader_LinearAllocator_Alloc(YipLoader_LinearAllocator *self, void *block, size_t size) {
-	if (block || !size) {
-		return NULL;
-	}
-	
-	// Make it aligned if its not already
-	if (size % LA_ALIGNMENT) {
-		size += size - (size % LA_ALIGNMENT);
-	}
-	
-	// Make sure we have enough of the block left to satisfy the allocation
-	if (self->size < size) {
-		return NULL;
-	}
-	
-	// Return block
-	if (self->backwards) {
-		self->size -= size;
-		self->block -= size;
-		//LogI("LA Alloc bwd size=%zu ptr=%p", size, self->block);
-		return self->block;
-	}
-	else {
-		void * const ret = self->block;
-		self->size -= size;
-		self->block += size;
-		//LogI("LA Alloc fwd size=%zu ptr=%p", size, ret);
-		return ret;
-	}
-	
-	return NULL;
-}
+#define LogI(...) __log__("I", __VA_ARGS__)
+#define LogW(...) __log__("W", __VA_ARGS__)
+#define LogE(...) __log__("E", __VA_ARGS__)
+#define LogF(...) __log__("F", __VA_ARGS__)
+
+#endif

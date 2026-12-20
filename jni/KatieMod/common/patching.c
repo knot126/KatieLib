@@ -14,7 +14,7 @@ static void *kt_checkaddr(lua_State *script, int idx) {
 			break;
 		}
 		case LUA_TNUMBER: {
-			Leaf *leaf = YipGetLeafInstance();
+			Leaf *leaf = gInfo->leaf;
 			addr = LeafGetRealAddr(leaf, lua_tointeger(script, idx));
 			break;
 		}

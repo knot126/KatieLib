@@ -1,9 +1,9 @@
 /**
- * Various utility functions that don't belong elsewhere.
+ * Linear allocator for pre and post ELF extra segment
  * 
  * -----------------------------------------------------------------------------
  * 
- * This file is part of KnShim. Copyright (c) 2024 - 2026 Knot126.
+ * This file is part of KnShim. Copyright (c) 2024 - 2025 Knot126.
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,12 +24,20 @@
  * SOFTWARE.
  */
 
-#ifndef _SHIM_UTIL_H
-#define _SHIM_UTIL_H
+#ifndef _YIP_LINALLOC_H_
+#define _YIP_LINALLOC_H_
 
-int YipLoader_GetDeviceSDK(void);
-int YipLoader_GetAppSDK(void);
+#include <stdint.h>
+#include <stdlib.h>
+#include <stdbool.h>
 
-#include "log.h"
+typedef struct YipLoader_LinearAllocator {
+	uint8_t *block;
+	size_t size;
+	bool backwards;
+} YipLoader_LinearAllocator;
 
-#endif // _SHIM_UTIL_H
+void  YipLoader_LinearAllocator_Init(YipLoader_LinearAllocator *self, void *block, size_t size, bool backwards);
+void *YipLoader_LinearAllocator_Alloc(YipLoader_LinearAllocator *self, void *block, size_t size);
+
+#endif

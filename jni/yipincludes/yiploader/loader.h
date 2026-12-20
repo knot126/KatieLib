@@ -1,9 +1,10 @@
 /**
- * Linear allocator for pre and post ELF extra segment
+ * Handle loading the target game (using Leaf) and the compatibility module if
+ * on PC.
  * 
  * -----------------------------------------------------------------------------
  * 
- * This file is part of KnShim. Copyright (c) 2024 - 2025 Knot126.
+ * This file is part of YipLoader. Copyright (c) 2025 - 2026 Knot126.
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,20 +25,31 @@
  * SOFTWARE.
  */
 
-#ifndef _YIP_LINALLOC_H_
-#define _YIP_LINALLOC_H_
+#pragma once
 
-#include <stdint.h>
-#include <stdlib.h>
-#include <stdbool.h>
+#include "extern/leaf.h"
+#include "linear_allocator.h"
+#include "yiploader_internal.h"
 
-typedef struct YipLoader_LinearAllocator {
-	void *block;
-	size_t size;
-	bool backwards;
-} YipLoader_LinearAllocator;
-
-void  YipLoader_LinearAllocator_Init(YipLoader_LinearAllocator *self, void *block, size_t size, bool backwards);
-void *YipLoader_LinearAllocator_Alloc(YipLoader_LinearAllocator *self, void *block, size_t size);
-
+/* Globals */
+extern struct android_app *gApp;
+extern Leaf *gLeaf;
+#ifdef ANDROID
+extern void *gLibAndroid;
+extern void *gLibC;
+extern char *gPackageCodePath;
+#else
+extern char *gBasePath;
 #endif
+extern char *gGameName;
+extern YipLoader_LinearAllocator gPreSegmentAllocator;
+extern YipLoader_LinearAllocator gPostSegmentAllocator;
+
+/* Create/destroy YipLoader functions */
+const char *YipLoader_EarlyInit(void);
+const char *YipLoader_Init(void);
+void YipLoader_Release(void);
+
+/* Load game */
+const char *YipLoader_LoadGame(void);
+const char *YipLoader_PostLoadGame(void);

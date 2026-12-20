@@ -24,12 +24,21 @@
  * SOFTWARE.
  */
 
+/// WARNING: Due to zome bizzare compiler bug with GCC 16, or maybe some really
+/// nieche thing, this needs to be placed here to compile in mingw.
+/// @section leaf_detours_setup
+#define LEAF_DETOURS_IMPLEMENTATION
+#include "extern/leaf_detours.h"
+/// end of that
+
 #include "loader.h"
 #include "util.h"
-
-#include "yiploader.h"
+#include "module.h"
+#include "yiploader_internal.h"
 
 /// @section leafhook_setup
+#ifdef ANDROID // LeafHook is deprecated and only used on Android
+
 #if defined(__ARM_ARCH_7A__)
 #define LH_AARCH32
 #define LH_HOOK_SIZE 12
@@ -42,11 +51,8 @@
 
 #define LEAFHOOK_IMPLEMENTATION
 #include "extern/leafhook.h"
-/// end of that
 
-/// @section leaf_detours_setup
-#define LEAF_DETOURS_IMPLEMENTATION
-#include "extern/leaf_detours.h"
+#endif
 /// end of that
 
 void *YipLookupSymbol(const char *symbol) {
@@ -57,6 +63,7 @@ void *YipLookupSymbol(const char *symbol) {
 	return LeafSymbolAddr(gLeaf, symbol);
 }
 
+#ifdef ANDROID
 LHHooker *gHookingContext;
 
 static bool YipLoader_HookInit(void) {
@@ -93,6 +100,7 @@ static void *YipHookFunction_LeafHookImpl(void *function, size_t function_size, 
 	
 	return NULL;
 }
+#endif
 
 static void *YipReplaceFunction_DetoursImpl(void *function, size_t function_size, void *hook) {
 	/**
@@ -101,7 +109,7 @@ static void *YipReplaceFunction_DetoursImpl(void *function, size_t function_size
 	
 	LeafDetourAlloc alloc_info = {
 		.context = &gPreSegmentAllocator,
-		.func = (void *) YipLoader_LinearAllocator_Alloc,
+		.func = (LeafDetourNearBlockFunction) YipLoader_LinearAllocator_Alloc,
 	};
 	
 	LeafDetour discarded;
@@ -135,8 +143,12 @@ void *YipHookFunction(const char *symbol, void *hook, bool replace) {
 		return YipReplaceFunction_DetoursImpl((void *) sym_info->st_value, sym_info->st_size, hook);
 	}
 	else {
+#ifdef ANDROID
 		return YipHookFunction_LeafHookImpl((void *) sym_info->st_value, sym_info->st_size, hook);
+#endif
 	}
+	
+	return NULL;
 }
 
 void *YipHookFunctionAt(size_t vaddr, void *hook, bool replace) {
@@ -159,8 +171,12 @@ void *YipHookFunctionAt(size_t vaddr, void *hook, bool replace) {
 		return YipReplaceFunction_DetoursImpl(function, 0xffffff, hook);
 	}
 	else {
+#ifdef ANDROID
 		return YipHookFunction_LeafHookImpl(function, 0xffffff, hook);
+#endif
 	}
+	
+	return NULL;
 }
 
 void *YipHookFunctionPointer(void *funcptr, void *hook, bool replace) {
@@ -172,8 +188,54 @@ void *YipHookFunctionPointer(void *funcptr, void *hook, bool replace) {
 		return YipReplaceFunction_DetoursImpl(funcptr, 0xffffff, hook);
 	}
 	else {
+#ifdef ANDROID
 		return YipHookFunction_LeafHookImpl(funcptr, 0xffffff, hook);
+#endif
 	}
+	
+	return NULL;
+}
+
+bool YipDetourFunction(YipDetour *self, const char *symbol, void *detour) {
+	LeafSym *info = LeafSymbolInfo(gLeaf, symbol);
+	
+	if (!info) {
+		return false;
+	}
+	
+	return YipDetourFunctionPointer(self, (void *) info->st_value, info->st_size, detour);
+}
+
+bool YipDetourFunctionAt(YipDetour *self, size_t vaddr, size_t funcsize, void *detour) {
+	void *function = LeafGetRealAddr(gLeaf, vaddr);
+	
+	if (!function) {
+		return false;
+	}
+	
+	return YipDetourFunctionPointer(self, function, funcsize, detour);
+}
+
+bool YipDetourFunctionPointer(YipDetour *self, void *funcptr, size_t funcsize, void *detour) {
+	LeafDetourAlloc lda = {
+		.context = &gPreSegmentAllocator,
+		.func = (LeafDetourNearBlockFunction) YipLoader_LinearAllocator_Alloc,
+	};
+	
+	return LeafDetourCreateEx(self, funcptr, funcsize, detour, 0, &lda) == LEAF_DETOUR_SUCCESS;
+}
+
+void YipDetourSwap(YipDetour *self) {
+	LeafDetourSwap(self);
+}
+
+void *YipHookPLT(const char *symbol, void *hook) {
+	/**
+	 * Hook a PLT entry. This can be used to hook imported functions (those not
+	 * in the lib itself) very effectively.
+	 */
+	
+	return LeafHookPLT(gLeaf, symbol, hook);
 }
 
 bool YipPatch(size_t vaddr, YipBuffer buffer) {
@@ -234,34 +296,33 @@ void *YipAllocate(YipMemoryRegion region, size_t size) {
 	}
 }
 
-const char *YipGetGameName(void) {
-	/**
-	 * Get the name of the currently loaded game as a string.
-	 */
-	
-	return gGameName;
+#define FILL(SYM) { \
+	void **ptr = YipLoader_Module_FindSymbol(mod, #SYM); \
+	if (ptr) { \
+		*ptr = (void *) &SYM; \
+	} \
+	else { \
+		LogW("Couldn't load symbol %s (at <%p>) into mod's function table: %s", #SYM, &SYM, YipLoader_Module_GetLastError()); \
+	} \
 }
 
-struct android_app *YipGetAndroidAppStruct(void) {
-	/**
-	 * Get the android_app struct passed to android_main() on launch
-	 */
+void YipLoader_FillFunctionPointers(Module *mod) {
+	FILL(YipLookupSymbol);
+	FILL(YipHookFunction);
+	FILL(YipHookFunctionAt);
+	FILL(YipHookFunctionPointer);
+	FILL(YipDetourFunction);
+	FILL(YipDetourFunctionAt);
+	FILL(YipDetourFunctionPointer);
+	FILL(YipDetourSwap);
+	FILL(YipHookPLT);
+	FILL(YipPatch);
+	FILL(YipPatchv2);
+	FILL(YipAllocate);
 	
-	return gApp;
-}
-
-Leaf *YipGetLeafInstance(void) {
-	/**
-	 * Get the instance of Leaf used to load the main game
-	 */
-	
-	return gLeaf;
-}
-
-const YipModInfoStatic *YipGetModList(void) {
-	/**
-	 * Get the first node in a linked-list of loaded mods
-	 */
-	
-	return (YipModInfoStatic *) gModChain;
+	FILL(LeafSymbolAddr);
+	FILL(LeafSymbolInfo);
+	FILL(LeafGetAddrInfo);
+	FILL(LeafGetRealAddr);
+	FILL(LeafGetSegment);
 }

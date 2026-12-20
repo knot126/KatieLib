@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <android/native_activity.h>
+#include <android/input.h>
 #include "../util.h"
 #include "../common/lua_utils.h"
 
@@ -301,7 +302,7 @@ static int32_t onInputEventHook(struct android_app* app, AInputEvent* event) {
 		return 1;
 	}
 	else if (type == AINPUT_EVENT_TYPE_MOTION &&
-		(source == AINPUT_SOURCE_MOUSE || source == AINPUT_SOURCE_MOUSE_RELATIVE)) {
+		(source == AINPUT_SOURCE_MOUSE)) { //|| source == AINPUT_SOURCE_MOUSE_RELATIVE)) {
 		const int32_t action = AMotionEvent_getAction(event) & AMOTION_EVENT_ACTION_MASK;
 		const int32_t pointer_index = (AMotionEvent_getAction(event) & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK) >> 8;
 		// Only available in API level 33 and later :/
@@ -417,7 +418,7 @@ void QiInput_registerBegin_hook(QiInput *self) {
 	 */
 	
 	QiInput_registerBegin(self);
-	void *fp = YipGetAndroidAppStruct()->onInputEvent;
+	void *fp = gInfo->app->onInputEvent;
 	
 	if (!keyboardInputInstalled && fp) {
 		onInputEvent = YipHookFunctionPointer(fp, onInputEventHook, false);

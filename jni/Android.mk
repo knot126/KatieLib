@@ -1,18 +1,11 @@
 LOCAL_PATH := $(call my-dir)
 
-# Setup KnShim related stuff
-include $(CLEAR_VARS)
-LOCAL_MODULE := yip-prebuilt
-LOCAL_SRC_FILES := yip/$(TARGET_ARCH_ABI)/libYipLoader.so
-include $(PREBUILT_SHARED_LIBRARY)
-
-# This is the setup for YOUR project!
 include $(CLEAR_VARS)
 
 LOCAL_ARM_MODE  := arm
 
 # Your module's name
-LOCAL_MODULE    := Katie.smashhit
+LOCAL_MODULE    := KatieLib.smashhit
 
 # The source files for your module. Don't remove mod_info.c; it's required!
 LOCAL_SRC_FILES := KatieMod/mod_info.c \
@@ -54,14 +47,14 @@ LOCAL_SRC_FILES := KatieMod/mod_info.c \
 LOCAL_LDLIBS     := -llog -landroid -lGLESv2
 
 # Link against YipLoader itself
-LOCAL_SHARED_LIBRARIES := yip-prebuilt mbedtls
+LOCAL_SHARED_LIBRARIES := mbedtls
 
 # Include YipLoader's headers
 LOCAL_C_INCLUDES := shim/extern jni/mbedtls/mbedtls
-LOCAL_C_INCLUDES += $(LOCAL_PATH)/yip
+LOCAL_C_INCLUDES += $(LOCAL_PATH)/yipincludes
 
 # Consider providing C flags
-LOCAL_CFLAGS     := -DHTTP_ENABLE_MBEDTLS
+LOCAL_CFLAGS     := -fdiagnostics-color -std=gnu11 -Wall -DHTTP_ENABLE_MBEDTLS
 
 include $(BUILD_SHARED_LIBRARY)
 

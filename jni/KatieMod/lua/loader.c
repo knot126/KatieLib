@@ -3,7 +3,7 @@
 #include "lauxlib.h"
 #include "lualib.h"
 
-void *YipLookupSymbol(const char *name);
+void *(*YipLookupSymbol)(const char *name);
 
 void KNLoadLua(void) {
 	lua_pushthread = YipLookupSymbol("lua_pushthread");

@@ -24,8 +24,7 @@
  * SOFTWARE.
  */
 
-#include <android_native_app_glue.h>
-#include <android/log.h>
+#include "platform.h"
 #include <dlfcn.h>
 #include <string.h>
 #include <stdlib.h>
@@ -36,18 +35,21 @@
 
 #include "util.h"
 #include "arch.h"
+#include "loader.h"
+#include "yiploader_internal.h"
+
+#ifdef ANDROID
 #include "jnistuff.h"
 #include "apkiter.h"
-#include "loader.h"
-#include "yiploader.h"
+#endif
 
 /* Shim-wide globals. They are kept here since they are used here most. */
 struct android_app *gApp;
 Leaf *gLeaf;
 void *gLibAndroid;
 void *gLibC;
-char *gGameName;
 char *gPackageCodePath;
+char *gGameName;
 YipLoader_LinearAllocator gPreSegmentAllocator;
 YipLoader_LinearAllocator gPostSegmentAllocator;
 
@@ -235,6 +237,7 @@ const char *YipLoader_PostLoadGame(void) {
 	return NULL;
 }
 
+#if 0
 /* Handle mods themselves */
 YipModInfo *gModChain;
 
@@ -273,7 +276,7 @@ static int YipLoader_ZIPFileNameIterationCallback(YipModIterationContext *contex
 	
 	void *handle = dlopen(name, RTLD_NOW | RTLD_GLOBAL);
 	
-	char *error = NULL;
+	const char *error = NULL;
 	
 	if (!handle) {
 		error = dlerror();
@@ -497,3 +500,4 @@ const char *YipLoader_LoadMods(void) {
 	
 	return NULL;
 }
+#endif

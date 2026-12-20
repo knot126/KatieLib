@@ -1,10 +1,13 @@
 // Automatically generated information about this modification.
+#define YIPLOADER_NO_FUNCTION_POINTERS
 #include <yiploader/yiploader.h>
+#undef YIPLOADER_NO_FUNCTION_POINTERS
+
 #include "version.h"
 
 YipModInfo yiploader_version = {
 	.name = "YipLoader",
-	.version = 1,
+	.version = 2,
 };
 
 YipModInfo mod_info = {
@@ -16,3 +19,6 @@ YipModInfo mod_info = {
 	.assumes = &yiploader_version,
 	.conflicts = NULL,
 };
+
+// This include is needed so you can use the YipLoader APIs
+#include <yiploader/yipstub.h>

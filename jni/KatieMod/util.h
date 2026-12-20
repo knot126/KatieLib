@@ -64,6 +64,8 @@ extern Game **gGamePtr;
 
 extern char *gPackageCodePath;
 
+extern YipModInit *gInfo;
+
 #define gGame (*gGamePtr)
 
 typedef const char *(*ModuleInitFunc)(void);

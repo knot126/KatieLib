@@ -1,9 +1,9 @@
 /**
- * Shit file
+ * Main entry point to the loader.
  * 
  * -----------------------------------------------------------------------------
  * 
- * This file is part of KnShim. Copyright (c) 2024 - 2025 Knot126.
+ * This file is part of YipLoader. Copyright (c) 2024 - 2026 Knot126.
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,64 +24,74 @@
  * SOFTWARE.
  */
 
-#include <android_native_app_glue.h>
-#include <android/log.h>
+#include "platform.h"
 #include <string.h>
 #include <stdlib.h>
 
 #include "util.h"
 #include "arch.h"
 #include "loader.h"
+#include "mods.h"
 
-typedef void (*AndroidMainFunc)(struct android_app *app);
+typedef void (*AndroidMainFunc)(struct android_app *app) __attribute__((sysv_abi));
 
 void android_main(struct android_app *app) {
 	const char *status;
 	
-	// Set gApp to android app structure
+#ifdef ANDROID
+	app_dummy();
+	
+	// Set gApp to android app structure. If we're not on Android, this will be
+	// set later by the CSM.
 	gApp = app;
+#endif
 	
 	// Early shim init
 	status = YipLoader_EarlyInit();
 	
 	if (status) {
-		LogF("Early init failed: %s", status);
-		abort();
+		YipLoader_FatalError(status);
 	}
-	
-	// LogI("YipLoader (on %s); App SDK %d, Device SDK %d", SHIM_VERSION, KN_ARCH_STRING, YipLoader_GetAppSDK(), YipLoader_GetDeviceSDK());
 	
 	// Load game
 	status = YipLoader_LoadGame();
 	
 	if (status) {
-		LogF("Loading game failed: %s", status);
-		abort();
+		YipLoader_FatalError(status);
 	}
 	
 	// Post load game
 	status = YipLoader_PostLoadGame();
 	
 	if (status) {
-		LogF("Post load game setup failed: %s", status);
-		abort();
+		YipLoader_FatalError(status);
 	}
 	
 	// Load mods + later shim init
 	status = YipLoader_LoadMods();
 	
 	if (status) {
-		LogF("Failed to load mods: %s", status);
-		abort();
+		YipLoader_FatalError(status);
 	}
 	
 	// Get main func and call
-	AndroidMainFunc func = LeafSymbolAddr(gLeaf, "android_main");
+	AndroidMainFunc func = (AndroidMainFunc) LeafSymbolAddr(gLeaf, "android_main");
 	
 	if (!func) {
-		LogF("Could not find android_main()!!!");
-		abort();
+		YipLoader_FatalError("Could not find symbol android_main");
 	}
 	
-	func(app);
+	func(gApp);
 }
+
+#ifndef ANDROID
+#include "args.h"
+
+int main(int argc, const char *argv[]) {
+	YipLoader_ParseArguments(argc, argv);
+	
+	android_main(NULL);
+	
+	return 0;
+}
+#endif

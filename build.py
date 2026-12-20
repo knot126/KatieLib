@@ -2,8 +2,29 @@
 import os
 import shutil
 import sys
+import tomllib
 from datetime import datetime
 from pathlib import Path
+
+CONFIG = {}
+
+try:
+	with open('localconfig.toml', 'rb') as f:
+		CONFIG = tomllib.load(f)
+except FileNotFoundError:
+	with open('localconfig.toml', 'w') as f:
+		f.write("""[android]
+ndk_path = \"<PUT YOUR NDK PATH HERE>\"\n""")
+	
+	print("Please edit localconfig.toml to have the correct values then run this build script again")
+	sys.exit(1)
+
+ndk_build = CONFIG["android"].get("ndk_path")
+
+if not ndk_build:
+	ndk_build = "ndk-build"
+else:
+	ndk_build = os.path.join(ndk_build, "ndk-build")
 
 def is_outdated(src, dst):
 	if not os.path.exists(dst): return True
@@ -56,20 +77,14 @@ if is_outdated("jni/KatieMod/common/modules.txt", "jni/KatieMod/common/enablemen
 {pushenum}""")
 
 if "--clean" in sys.argv:
-	status = os.system(f"ndk-build clean")
+	status = os.system(f"{ndk_build} clean")
 	
 	if not status:
-		status = os.system(f"bear -- ndk-build")
+		status = os.system(f"bear -- {ndk_build}")
 else:
-	status = os.system(f"ndk-build")
+	status = os.system(f"{ndk_build}")
 
 if not status:
-	# for arch in {"armeabi-v7a", "arm64-v8a"}:
-	# 	try:
-	# 		os.remove(f"libs/{arch}/libYipLoader.so")
-	# 	except:
-	# 		pass
-	
 	if "--upgrade" in sys.argv:
 		apks = os.listdir("/tmp/apk-editor-studio/apk")
 		

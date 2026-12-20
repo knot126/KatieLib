@@ -12,6 +12,7 @@ void *gLibC;
 const char *gGameName;
 const char *gPackageCodePath;
 char *gPackageName;
+YipModInit *gInfo;
 
 typedef const char *(*ModuleInitFunc)(void);
 
@@ -44,11 +45,15 @@ const char *kaite_init_globals(void) {
 	 * Initialise some core stuff the mod needs.
 	 */
 	
-	gApp = YipGetAndroidAppStruct();
-	gLeaf = YipGetLeafInstance();
-	gGameName = YipGetGameName();
+	LogI("Setup globals");
+	
+	gApp = gInfo->app;
+	gLeaf = gInfo->leaf;
+	gGameName = "smashhit";
 	char *KNGetPackageName(void);
 	gPackageName = KNGetPackageName();
+	
+	LogI("libandroid.so");
 	
 	gLibAndroid = dlopen("libandroid.so", RTLD_NOW | RTLD_GLOBAL);
 	
@@ -56,11 +61,17 @@ const char *kaite_init_globals(void) {
 		return "Loading libandroid.so failed";
 	}
 	
+	LogI("libc.so");
+	
 	gLibC = dlopen("libc.so", RTLD_NOW | RTLD_GLOBAL);
 	
 	if (!gLibC) {
 		return "Loading libc.so failed";
 	}
+	
+	LogI("gGamePtr");
+	
+	LogI("YipLookupSymbol = <%p>", &YipLookupSymbol);
 	
 	gGamePtr = YipLookupSymbol("gGame");
 	
@@ -68,26 +79,37 @@ const char *kaite_init_globals(void) {
 		return "Failed to find address of gGame";
 	}
 	
+	LogI("Return from katie globals");
+	
 	return NULL;
 }
 
 
-const char *mod_init(void) {
+int mod_init(YipModInit *info) {
+	gInfo = info;
+	
 	const char *err = NULL;
 	
+	LogI("its purple time");
+	
 	if ((err = kaite_init_globals())) {
-		return err;
+		LogE("%s", err);
+		return -1;
 	}
+	
+	LogI("Start submod init");
 	
 	// Init sub-mods
 	for (size_t i = 0; submod_init_functions[i] != NULL; i++) {
+		LogI("Want to init submodule at index %zu", i);
+		
 		const char *status = (submod_init_functions[i])();
 		
 		if (status) {
-			LogF("KnShim module at index %zu failed to load: %s", i, status);
+			LogF("KatieLib submodule at index %zu failed to load: %s", i, status);
 			abort();
 		}
 	}
 	
-	return NULL;
+	return 0;
 }
