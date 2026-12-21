@@ -59,6 +59,7 @@ const char *kaite_init_globals(void) {
 	
 	LogI("libandroid.so");
 	
+#ifdef ANDROID
 	gLibAndroid = dlopen("libandroid.so", RTLD_NOW | RTLD_GLOBAL);
 	
 	if (!gLibAndroid) {
@@ -72,6 +73,7 @@ const char *kaite_init_globals(void) {
 	if (!gLibC) {
 		return "Loading libc.so failed";
 	}
+#endif
 	
 	LogI("gGamePtr");
 	

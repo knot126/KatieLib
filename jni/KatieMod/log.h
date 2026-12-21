@@ -40,10 +40,22 @@
 #else
 
 #include <stdio.h>
+#include <stdarg.h>
 
-#define LogI printf
-#define LogW printf
-#define LogE printf
-#define LogF printf
+#define KTL_MAX_LOG_SIZE 2048
+
+static void __log__(const char *format, ...) {
+	char errbuf[KTL_MAX_LOG_SIZE];
+	va_list args;
+	va_start(args, format);
+	vsnprintf(errbuf, KTL_MAX_LOG_SIZE, format, args);
+	va_end(args);
+	printf("[KatieLib] %s\n", errbuf);
+}
+
+#define LogI __log__
+#define LogW __log__
+#define LogE __log__
+#define LogF __log__
 
 #endif
