@@ -7,13 +7,17 @@
 #include "smashhit.h"
 #include "../util.h"
 
-void (*QiScript_shutdown)(QiScript *this);
-bool (*QiScript_execute)(QiScript *this, QiString *code);
+YipDetour gShutdownDetour;
+
+static void (*QiScript_shutdown)(QiScript *this);
+static bool (*QiScript_execute)(QiScript *this, QiString *code);
 
 void QiScript_shutdown_hook(QiScript *this) {
 	QiString qCode = {.data = "shutdown()", .length = 10};
 	QiScript_execute(this, &qCode);
+	YipDetourSwap(&gShutdownDetour);
 	QiScript_shutdown(this);
+	YipDetourSwap(&gShutdownDetour);
 }
 
 const char *KNInitShutdown(void) {
@@ -21,9 +25,11 @@ const char *KNInitShutdown(void) {
 	
 	if (!QiScript_execute) { return "Cannot find QiScript::execute(QiString)!!"; }
 	
-	QiScript_shutdown = YipHookFunction("_ZN8QiScript8shutdownEv", &QiScript_shutdown_hook, false);
+	QiScript_shutdown = YipLookupSymbol("_ZN8QiScript8shutdownEv");
 	
-	if (!QiScript_shutdown) { return "Cannot hook QiScript::shutdown()!!"; }
+	if (!YipDetourFunction(&gShutdownDetour, "_ZN8QiScript8shutdownEv", &QiScript_shutdown_hook)) {
+		return "Cannot hook QiScript::shutdown()!!";
+	}
 	
 	return NULL;
 }
