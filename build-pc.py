@@ -7,6 +7,8 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
+import build_core
+
 def load_toml(path):
 	with open(path, 'rb') as f:
 		return tomllib.load(f)
@@ -27,7 +29,9 @@ def load_config(target='linux'):
 CONFIG = load_config()
 
 def main():
-	os.system(f"{CONFIG.get('compiler')} -fpic -shared -m32 -g -I{CONFIG.get('yiploader_include')} -o '{CONFIG.get('output_dir')}/{CONFIG.get('filename')}' {' '.join([f'jni/KatieMod/{f}' for f in CONFIG.get('files')])} -lm")
+	build_core.regenerate('pc')
+	
+	os.system(f"{CONFIG.get('compiler')} -fpic -shared -Xlinker --unresolved-symbols=report-all -m32 -g -I{CONFIG.get('yiploader_include')} -o '{CONFIG.get('output_dir')}/{CONFIG.get('filename')}' {' '.join([f'jni/KatieMod/{f}' for f in CONFIG.get('files')])} -lm")
 
 if __name__ == "__main__":
 	main()

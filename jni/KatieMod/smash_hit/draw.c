@@ -97,6 +97,7 @@ static void UIGenerateNineSliceVerts(UIVertex verts[16], float sx, float sy, flo
 }
 
 int knGetViewportDim(lua_State *L) {
+#ifdef ANDROID
 	GLint result[4];
 	glGetIntegerv(GL_VIEWPORT, result);
 	lua_pushinteger(L, result[0]);
@@ -104,6 +105,9 @@ int knGetViewportDim(lua_State *L) {
 	lua_pushinteger(L, result[2]);
 	lua_pushinteger(L, result[3]);
 	return 4;
+#else
+	return 0;
+#endif
 }
 
 int knEnableDraw(lua_State *L) {

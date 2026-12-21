@@ -28,11 +28,15 @@ const char *KNInitEvents(void);
 const char *KNInitCoexistance(void);
 
 ModuleInitFunc submod_init_functions[] = {
+#ifdef ANDROID
 	KNInitLuaUpgrade,
+#endif
 	KNInitLua,
 	KNInitDatabase,
+#ifdef ANDROID
 	KNInitAntitamper,
 	KNInitOverlay,
+#endif
 	KNInitShutdown,
 	KNInitKeyboard,
 	KNInitEvents,

@@ -21,13 +21,16 @@ extern void *liblua;
 extern void (*luaL_openlibs_new)(lua_State *L);
 
 int luaL_openlibs_hook(lua_State *script) {
+#ifdef ANDROID
 	if (liblua) {
 		// When using upgraded Lua we assume that the person who built that
 		// copy of Lua isn't an asshole and has included all libraries with
 		// luaL_openlibs.
 		luaL_openlibs_new(script);
 	}
-	else {
+	else
+#endif
+	{
 		// Unfortunately Smash Hit sandboxes scripts for no reason by removing
 		// some libs from luaL_openlibs, so just load each manually when using
 		// the built-in copy to re-enable everything.

@@ -6,6 +6,8 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
+import build_core
+
 CONFIG = {}
 
 try:
@@ -26,12 +28,6 @@ if not ndk_build:
 else:
 	ndk_build = os.path.join(ndk_build, "ndk-build")
 
-def is_outdated(src, dst):
-	if not os.path.exists(dst): return True
-	src_stat = os.stat(src)
-	dst_stat = os.stat(dst)
-	return src_stat.st_mtime > dst_stat.st_mtime
-
 if "--help" in sys.argv:
 	print(f"""{sys.argv[0]} [OPTIONS] -- build KatieMod
 
@@ -42,39 +38,12 @@ Options:
 	sys.exit()
 
 # Regenerate version header
-if is_outdated("RELEASE", "jni/KatieMod/version.h"):
+if build_core.is_outdated("RELEASE", "jni/KatieMod/version.h"):
 	version = Path("RELEASE").read_text().strip()
 	new_data = f"#define SHIM_VERSION \"{version}\"\n#define SHIM_VERSION_INT {version}\n"
 	Path("jni/KatieMod/version.h").write_text(new_data)
 
-game = "smashhit" #if "--game" not in sys.argv else sys.argv[sys.argv.index("--game")+1]
-
-# Regenerate module enablement header
-if is_outdated("jni/KatieMod/common/modules.txt", "jni/KatieMod/common/enablement.h"):
-	with open("jni/KatieMod/common/modules.txt", "r") as f:
-		enum = ""
-		enables = ""
-		pushenum = ""
-		i = 0
-		
-		for line in f.readlines():
-			name = line.strip().split()[0]
-			
-			if game in line:
-				enum += f"\tKN_{name.upper()}_BIT = (1 << {i}),\n"
-				enables += f"\tint knEnable{name}(lua_State *script);\\\n"
-				enables += f"\tif ((gDisabledModules & KN_{name.upper()}_BIT) == 0) {{ knEnable{name}(script); }}\\\n"
-				pushenum += f"\tknLuaPushEnum(script, KN_{name.upper()}_BIT);\\\n"
-				i += 1
-		
-		Path("jni/KatieMod/common/enablement.h").write_text(f"""enum {{
-{enum}}};
-
-#define KNSHIM_ENABLE() \\
-{enables}
-
-#define KNSHIM_PUSH_ENABLE_ENUM() \\
-{pushenum}""")
+build_core.regenerate(is_outdated)
 
 if "--clean" in sys.argv:
 	status = os.system(f"{ndk_build} clean")
