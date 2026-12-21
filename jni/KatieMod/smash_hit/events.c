@@ -91,7 +91,7 @@ void Game_frame_hook(Game *this) {
 	callEventFunction(this, "onFrameEnd", KAT_END);
 }
 
-void (*Level_handleInput)(Level *this, QiInput *inputSource);
+static void (*Level_handleInput)(Level *this, QiInput *inputSource);
 
 void Level_handleInput_hook(Level *this, QiInput *inputSource) {
 	bool override = callEventFunction(gGame, "onHandleInput", KAT_END);
@@ -101,7 +101,7 @@ void Level_handleInput_hook(Level *this, QiInput *inputSource) {
 	}
 }
 
-void (*Level_hitSomething)(Level *this, int playerIndex);
+static void (*Level_hitSomething)(Level *this, int playerIndex);
 
 void Level_hitSomething_hook(Level *this, int playerIndex) {
 	bool override = callEventFunction(gGame, "onHitSomething", KAT_INT, playerIndex, KAT_END);
@@ -111,7 +111,7 @@ void Level_hitSomething_hook(Level *this, int playerIndex) {
 	}
 }
 
-void (*Level_streakAbort)(Level *this, int playerIndex);
+static void (*Level_streakAbort)(Level *this, int playerIndex);
 
 void Level_streakAbort_hook(Level *this, int playerIndex) {
 	bool override = callEventFunction(gGame, "onStreakAbort", KAT_INT, playerIndex, KAT_END);
@@ -121,7 +121,7 @@ void Level_streakAbort_hook(Level *this, int playerIndex) {
 	}
 }
 
-void (*Level_streakInc)(Level *this, int playerIndex);
+static void (*Level_streakInc)(Level *this, int playerIndex);
 
 void Level_streakInc_hook(Level *this, int playerIndex) {
 	bool override = callEventFunction(gGame, "onStreakInc", KAT_INT, playerIndex, KAT_END);
@@ -131,7 +131,7 @@ void Level_streakInc_hook(Level *this, int playerIndex) {
 	}
 }
 
-void (*Level_enterRoom)(Level *this, Room *room);
+static void (*Level_enterRoom)(Level *this, Room *room);
 
 void Level_enterRoom_hook(Level *this, Room *room) {
 	callEventFunction(gGame, "onEnterRoom", KAT_STR, room->name.data ? room->name.data : room->name.cached, KAT_END);
@@ -149,7 +149,7 @@ void Player_loadCheckpoint_hook(Player *this, int checkpointIndex) {
 	}
 }
 
-void (*Player_reportCheckpoint)(Player *this, int checkpointIndex);
+static void (*Player_reportCheckpoint)(Player *this, int checkpointIndex);
 
 void Player_reportCheckpoint_hook(Player *this, int checkpointIndex) {
 	bool result = callEventFunction(gGame, "onReportCheckpoint", KAT_INT, checkpointIndex, KAT_END);

@@ -112,6 +112,7 @@ int knAddress(lua_State *script) {
 	return 1;
 }
 
+#ifdef ANDROID
 #include "patch_insert.c"
 
 int knInsertCode(lua_State *script) {
@@ -130,12 +131,15 @@ int knInsertCode(lua_State *script) {
 	lua_pushlstring(script, (void *)orig, 4);
 	return 1;
 }
+#endif
 
 int knEnablePatching(lua_State *script) {
 	knRegisterFunc(script, knPatch);
 	knRegisterFunc(script, knPeek);
 	knRegisterFunc(script, knAddress);
+#ifdef ANDROID
 	knRegisterFunc(script, knInsertCode);
+#endif
 	
 	return 0;
 }

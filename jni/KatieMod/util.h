@@ -27,17 +27,19 @@
 #ifndef _SHIM_UTIL_H
 #define _SHIM_UTIL_H
 
+#ifdef ANDROID
 #include "extern/android_native_app_glue.h"
+#endif
+
 #include <stdlib.h>
 #include <sys/mman.h>
+#include <yiploader/pc/android.h>
 #include <yiploader/yiploader.h>
 #include "smash_hit/smashhit.h"
 
-#ifdef GRANNY
-#define KN_GAME_STRING "grannysmith"
-#else
+#include "log.h"
+
 #define KN_GAME_STRING "smashhit"
-#endif
 
 #if defined(__arm__)
 #define KN_ARCH_STRING "armeabi-v7a"
@@ -90,7 +92,5 @@ void KNCaptureMouse(bool capture);
 
 #define knReturnNil(SCRIPT) lua_pushnil(SCRIPT); return 1;
 #define KNLoadFunc(RET, NAME, SIG) RET (*NAME) SIG = YipLookupSymbol(#NAME);
-
-#include "log.h"
 
 #endif // _SHIM_UTIL_H

@@ -145,12 +145,10 @@ typedef LeafDetour YipDetour;
 		// Normal function declarations for users from YipLoader
 		#define YIPSTUB_EXPORT
 		#define YIPSTUB_FUNC(NAME) NAME
-#warning Internal user
 	#else
 		// Extern function pointers for users outside of YipLoader
 		#define YIPSTUB_EXPORT extern
 		#define YIPSTUB_FUNC(NAME) (*NAME)
-#warning External user
 	#endif
 	
 	#include "yipstub.h"

@@ -1,0 +1,34 @@
+[generic]
+files = [
+	"mod_info.c",
+	"main.c",
+	"util.c",
+	"common/files.c",
+	"common/http.c",
+	"common/isc.c",
+	"common/log.c",
+	"common/lua_utils.c",
+	"common/pack.c",
+	"common/patching.c",
+	"common/reg.c",
+	"common/script.c",
+	"common/string.c",
+	"common/system.c",
+	"common/udp.c",
+	"lua/loader.c",
+	"smash_hit/asset.c",
+	"smash_hit/camera.c",
+	"smash_hit/coexist.c",
+	"smash_hit/draw.c",
+	"smash_hit/events.c",
+	"smash_hit/gamectl_smashhit.c",
+	"smash_hit/input.c",
+	"smash_hit/level.c",
+	"smash_hit/player.c",
+	"smash_hit/quicksave.c",
+	"smash_hit/reload.c",
+	"smash_hit/shutdown.c",
+]
+
+[linux]
+filename = "libKatieLib32.so"

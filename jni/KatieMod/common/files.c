@@ -315,6 +315,7 @@ int knLoadAsset(lua_State *script) {
 	return 1;
 }
 
+#ifdef ANDROID
 int knListAssetDir(lua_State *script) {
 	/**
 	 * (table) entries = knListAssetDir((string) path)
@@ -350,6 +351,7 @@ int knListAssetDir(lua_State *script) {
 	
 	return 1;
 }
+#endif
 
 int knEnableFile(lua_State *script) {
 	// Files
@@ -366,7 +368,9 @@ int knEnableFile(lua_State *script) {
 	
 	// Assets
 	knRegisterFunc(script, knLoadAsset);
+#ifdef ANDROID
 	knRegisterFunc(script, knListAssetDir);
+#endif
 	
 	return 0;
 }

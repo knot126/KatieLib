@@ -2,9 +2,6 @@
  * Handle hooking the script, calling the module register functions, etc
  */
 
-#include "../extern/android_native_app_glue.h"
-#include <android/log.h>
-
 #include "lua_utils.h"
 #include "../smash_hit/smashhit.h"
 #include "../util.h"
@@ -15,19 +12,6 @@ int gDisabledModules = 0;
 
 int knSetDisabled(lua_State *script) {
 	gDisabledModules = lua_tointeger(script, 1);
-	return 0;
-}
-
-static int knCustomAtPanic(lua_State *script) {
-	const char *message = lua_tostring(script, -1);
-	
-	if (message) {
-		__android_log_print(ANDROID_LOG_FATAL, KN_GAME_STRING, "Lua panic: %s", message);
-	}
-	else {
-		__android_log_write(ANDROID_LOG_FATAL, KN_GAME_STRING, "Lua panicked and we don't know why!!!");
-	}
-	
 	return 0;
 }
 
@@ -48,13 +32,15 @@ int luaL_openlibs_hook(lua_State *script) {
 		// some libs from luaL_openlibs, so just load each manually when using
 		// the built-in copy to re-enable everything.
 		LOAD_CORE_LIB(script, "", luaopen_base);
+#ifdef ANDROID
 		LOAD_CORE_LIB(script, LUA_LOADLIBNAME, luaopen_package);
-		LOAD_CORE_LIB(script, LUA_TABLIBNAME, luaopen_table);
 		LOAD_CORE_LIB(script, LUA_IOLIBNAME, luaopen_io);
 		LOAD_CORE_LIB(script, LUA_OSLIBNAME, luaopen_os);
+		LOAD_CORE_LIB(script, LUA_DBLIBNAME, luaopen_debug);
+#endif
+		LOAD_CORE_LIB(script, LUA_TABLIBNAME, luaopen_table);
 		LOAD_CORE_LIB(script, LUA_STRLIBNAME, luaopen_string);
 		LOAD_CORE_LIB(script, LUA_MATHLIBNAME, luaopen_math);
-		LOAD_CORE_LIB(script, LUA_DBLIBNAME, luaopen_debug);
 	}
 	
 	// Load KnShim extensions
@@ -64,9 +50,6 @@ int luaL_openlibs_hook(lua_State *script) {
 		KNSHIM_PUSH_ENABLE_ENUM();
 		knRegisterFunc(script, knSetDisabled);
 	}
-	
-	// Custom panic handler (prints debug info)
-	lua_atpanic(script, knCustomAtPanic);
 	
 	return 0;
 }

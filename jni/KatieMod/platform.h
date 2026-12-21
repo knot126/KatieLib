@@ -1,0 +1,6 @@
+#ifndef KATIELIB_PLATFORM_H
+#define KATIELIB_PLATFORM_H
+
+
+
+#endif

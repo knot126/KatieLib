@@ -120,6 +120,7 @@ bool KNLoadAssetLeanAndMean(const char *path, void **data, size_t *size) {
 	 * returned data when you are done with it.
 	 */
 	
+#ifdef ANDROID
 	AAsset *asset = AAssetManager_open(gApp->activity->assetManager, path, AASSET_MODE_BUFFER);
 	
 	if (!asset) {
@@ -150,4 +151,8 @@ bool KNLoadAssetLeanAndMean(const char *path, void **data, size_t *size) {
 	AAsset_close(asset);
 	
 	return true;
+#else
+	
+	return false;
+#endif
 }

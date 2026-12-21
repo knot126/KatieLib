@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifdef ANDROID
+
 #include <android/log.h>
 
 #define TAG "katielib"
@@ -34,3 +36,14 @@
 #define LogW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
 #define LogE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
 #define LogF(...) __android_log_print(ANDROID_LOG_FATAL, TAG, __VA_ARGS__)
+
+#else
+
+#include <stdio.h>
+
+#define LogI printf
+#define LogW printf
+#define LogE printf
+#define LogF printf
+
+#endif

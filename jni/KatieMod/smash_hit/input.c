@@ -2,9 +2,12 @@
  * Get touchscreen input
  */
 
-#include <math.h>
+#ifdef ANDROID
 #include <android/native_activity.h>
 #include <android/input.h>
+#endif
+
+#include <math.h>
 #include "../util.h"
 #include "../common/lua_utils.h"
 
@@ -200,6 +203,7 @@ int knRegisterButtonUp(lua_State *L) {
  * Keyboard implementation
  */
 
+#ifdef ANDROID
 int32_t (*onInputEvent)(struct android_app* app, AInputEvent* event);
 
 static inline int mapKeyToChar(int32_t keyCode, int32_t meta) {
@@ -352,6 +356,7 @@ static int32_t onInputEventHook(struct android_app* app, AInputEvent* event) {
 		return onInputEvent(app, event);
 	}
 }
+#endif
 
 int knEnableInput(lua_State *L) {
 	// Touch
@@ -380,6 +385,7 @@ int knEnableInput(lua_State *L) {
 	knRegisterFunc(L, knRegisterButtonDown);
 	knRegisterFunc(L, knRegisterButtonUp);
 	
+#ifdef ANDROID
 	// Key codes
 	knLuaPushEnum(L, KN_KEY_ESCAPE);
 	knLuaPushEnum(L, KN_KEY_BACKSPACE);
@@ -399,12 +405,14 @@ int knEnableInput(lua_State *L) {
 	
 	// Button codes
 	knLuaPushEnum(L, KN_BUTTON_PRIMARY);
+#endif
 	
 	return 0;
 }
 
 // #define INPUT_EVENT_HANDLER_ADDRESS 0x45b68
 
+#ifdef ANDROID
 #ifndef INPUT_EVENT_HANDLER_ADDRESS
 void (*QiInput_registerBegin)(QiInput *self);
 bool keyboardInputInstalled = false;
@@ -425,6 +433,7 @@ void QiInput_registerBegin_hook(QiInput *self) {
 		keyboardInputInstalled = true;
 	}
 }
+#endif
 #endif
 
 const char *KNInitKeyboard(void) {
@@ -452,10 +461,12 @@ const char *KNInitKeyboard(void) {
 	QiInput_registerButtonDown = YipLookupSymbol("_ZN7QiInput18registerButtonDownEi");
 	QiInput_registerButtonUp = YipLookupSymbol("_ZN7QiInput16registerButtonUpEi");
 	
+#ifdef ANDROID
 #ifdef INPUT_EVENT_HANDLER_ADDRESS
 	onInputEvent = YipHookFunctionAt(INPUT_EVENT_HANDLER_ADDRESS, onInputEventHook, false);
 #else
 	QiInput_registerBegin = YipHookFunction("_ZN7QiInput13registerBeginEv", QiInput_registerBegin_hook, false);
+#endif
 #endif
 	return NULL;
 }

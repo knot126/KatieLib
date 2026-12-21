@@ -1,10 +1,16 @@
 #include <string.h>
 #include <dlfcn.h>
+
+#ifdef ANDROID
 #include <android/log.h>
+#define HTTP_LOG(...) __android_log_print(ANDROID_LOG_INFO, "katielib", __VA_ARGS__)
+#else
+#define HTTP_LOG(...) printf(__VA_ARGS__)
+#endif
+
+#include <netinet/in.h>
 
 #define HTTP_IMPLEMENTATION
-#define HTTP_LOG(...) __android_log_print(ANDROID_LOG_INFO, "katielib", __VA_ARGS__)
-#include <netinet/in.h>
 #include "../extern/http.h"
 
 #include "lua_utils.h"

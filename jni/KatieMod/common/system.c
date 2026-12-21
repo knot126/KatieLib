@@ -1,6 +1,3 @@
-#include "../extern/android_native_app_glue.h"
-#include <android/log.h>
-
 #include "lua_utils.h"
 #include "../version.h"
 #include "../util.h"

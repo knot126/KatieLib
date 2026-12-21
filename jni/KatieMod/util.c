@@ -24,9 +24,13 @@
  * SOFTWARE.
  */
 
+#ifdef ANDROID
 #include "extern/android_native_app_glue.h"
-#include <android/log.h>
 #include <sys/mman.h>
+#endif
+
+#include "log.h"
+
 #include <unistd.h>
 #include <errno.h>
 #include <string.h>
@@ -42,14 +46,15 @@ int KNGetDeviceSDK(void) {
 	 * this returns -1.
 	 */
 	
+#ifdef ANDROID
 	LOAD_LIBANDROID_FUNC(int, android_get_device_api_level, (void));
 	
 	if (android_get_device_api_level) {
 		return android_get_device_api_level();
 	}
-	else {
-		return -1;
-	}
+#endif
+	
+	return -1;
 }
 
 int KNGetAppSDK(void) {
@@ -58,14 +63,15 @@ int KNGetAppSDK(void) {
 	 * the system is running target SDK less than 24.
 	 */
 	
+#ifdef ANDROID
 	LOAD_LIBANDROID_FUNC(int, android_get_application_target_sdk_version, (void));
 	
 	if (android_get_application_target_sdk_version) {
 		return android_get_application_target_sdk_version();
 	}
-	else {
-		return -1;
-	}
+#endif
+	
+	return -1;
 }
 
 bool KNPreformInBackground(PthreadCallbackFunc func, void *arg) {
@@ -86,6 +92,8 @@ bool KNPreformInBackground(PthreadCallbackFunc func, void *arg) {
 	
 	return true;
 }
+
+#ifdef ANDROID
 
 #define JNI_EXCEPTION_ABORT(JNI, ...) {\
 	if ((*JNI)->ExceptionCheck(JNI) == JNI_TRUE) {\
@@ -127,11 +135,14 @@ static jfieldID jni_get_field_id(JNIEnv *jni, const char *className, const char 
 		abort();\
 	}
 
+#endif
+
 float KNGetRefreshRate(void) {
 	/**
 	 * Get the default display's native framerate.
 	 */
 	
+#ifdef ANDROID
 	// Get JNI and current activity references (we shall need them later)
 	JavaVM *vm = gApp->activity->vm;
 	JNIEnv *jni = NULL;
@@ -173,6 +184,9 @@ float KNGetRefreshRate(void) {
 	JNI_EXCEPTION_ABORT(jni, "pending exception after defaultDisplay.getRefreshRate()");
 	
 	return refreshRate;
+#else
+	return 60.0f; // for now
+#endif
 }
 
 bool KNGetAppVersion(char *buffer, size_t maxSize) {
@@ -180,6 +194,7 @@ bool KNGetAppVersion(char *buffer, size_t maxSize) {
 	 * Query the app's version string
 	 */
 	
+#ifdef ANDROID
 	JavaVM *vm = gApp->activity->vm;
 	JNIEnv *jni = NULL;
 	
@@ -222,6 +237,9 @@ bool KNGetAppVersion(char *buffer, size_t maxSize) {
 	(*jni)->ReleaseStringUTFChars(jni, vn, theString);
 	
 	return true;
+#else
+	return false;
+#endif
 }
 
 char *KNGetPackageName(void) {
@@ -229,6 +247,7 @@ char *KNGetPackageName(void) {
 	 * Get app's package name
 	 */
 	
+#ifdef ANDROID
 	JavaVM *vm = gApp->activity->vm;
 	JNIEnv *jni = NULL;
 	
@@ -255,6 +274,9 @@ char *KNGetPackageName(void) {
 	(*jni)->ReleaseStringUTFChars(jni, packageName, packageNameUtf);
 	
 	return packageNameUtfOwned;
+#else
+	return NULL;
+#endif
 }
 
 bool KNAccquireMulticastLock(void) {
@@ -265,6 +287,7 @@ bool KNAccquireMulticastLock(void) {
 	 * SEE: https://lknuth.dev/writings/udp_multicast_on_android/
 	 */
 	
+#ifdef ANDROID
 	DO_JNI_STUFF;
 	
 	jobject activity = gApp->activity->clazz;
@@ -306,11 +329,15 @@ bool KNAccquireMulticastLock(void) {
 	JNI_EXCEPTION_ABORT(jni, "pending exception after multicastLock.acquire()");
 	
 	return true;
+#else
+	return true;
+#endif
 }
 
 #define ANDROID_R_ID_CONTENT 0x01020002
 
 void KNCaptureMouse(bool capture) {
+#ifdef ANDROID
 	DO_JNI_STUFF;
 	
 	jobject activity = gApp->activity->clazz;
@@ -349,4 +376,5 @@ void KNCaptureMouse(bool capture) {
 		
 		JNI_EXCEPTION_ABORT(jni, "view.releasePointerCapture()");
 	}
+#endif
 }

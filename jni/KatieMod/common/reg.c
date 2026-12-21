@@ -1,5 +1,3 @@
-#include "../extern/android_native_app_glue.h"
-#include <android/log.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -532,14 +530,6 @@ int knPropertyBagAccessor__call(lua_State *script) {
 	
 	return 1;
 }
-
-// int knPropertyBagAccessor__gc(lua_State *script) {
-// 	PropertyBagAccesss *pba = lua_touserdata(script);
-// 	
-// 	if (pba->private_namespace) {
-// 		free(pba->private_namespace);
-// 	}
-// }
 
 int knPropertyBagAccessor(lua_State *script, const char *global, KH_Dict *dict) {
 	PropertyBagAccesss *pba = lua_newuserdata(script, sizeof *pba);
