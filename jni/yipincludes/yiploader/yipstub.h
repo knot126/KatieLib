@@ -20,10 +20,12 @@
 // if these are not defined we *should* be bening included from mod_info.c in
 // which case we define function pointers
 #ifndef YIPSTUB_EXPORT
+	#warning No YIPSTUB_EXPORT
 	#define YIPSTUB_EXPORT
 #endif
 
 #ifndef YIPSTUB_FUNC
+	#warning No YIPSTUB_FUNC
 	#define YIPSTUB_FUNC(NAME) (*NAME)
 #endif
 

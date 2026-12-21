@@ -31,7 +31,7 @@ CONFIG = load_config()
 def main():
 	build_core.regenerate('pc')
 	
-	os.system(f"{CONFIG.get('compiler')} -fpic -shared -Xlinker --unresolved-symbols=report-all -m32 -g -I{CONFIG.get('yiploader_include')} -o '{CONFIG.get('output_dir')}/{CONFIG.get('filename')}' {' '.join([f'jni/KatieMod/{f}' for f in CONFIG.get('files')])} -lm")
+	os.system(f"{CONFIG.get('compiler')} -Wall -fpic -shared -Xlinker --Bsymbolic -Xlinker --unresolved-symbols=report-all -m32 -g -I{CONFIG.get('yiploader_include')} -o '{CONFIG.get('output_dir')}/{CONFIG.get('filename')}' {' '.join([f'jni/KatieMod/{f}' for f in CONFIG.get('files')])} -lm")
 
 if __name__ == "__main__":
 	main()

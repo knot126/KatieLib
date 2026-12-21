@@ -77,7 +77,7 @@ const char *kaite_init_globals(void) {
 	
 	LogI("gGamePtr");
 	
-	LogI("YipLookupSymbol = <%p>", &YipLookupSymbol);
+	LogI("YipLookupSymbol = <%p>\nAddr of ptr = <%p>", YipLookupSymbol, &YipLookupSymbol);
 	
 	gGamePtr = YipLookupSymbol("gGame");
 	
