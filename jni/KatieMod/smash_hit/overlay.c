@@ -2,8 +2,11 @@
  * Load assets from ZIP files.
  */
 
+#ifdef ANDROID
 #include "../extern/android_native_app_glue.h"
 #include <android/log.h>
+#endif
+
 #include <string.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -15,6 +18,7 @@
 #include "../util.h"
 #include "smashhit.h"
 
+#ifdef ANDROID
 /**
  * A single, abstract overlay. The actual backing implementation may be a
  * physical directory, archive file, script callback or even something else but
@@ -362,8 +366,10 @@ Overlay *LuaOverlayCreate(const char *function_name) {
 		lua_pop(L, 1); \
 	} \
 }
+#endif
 
 int knPushOverlay(lua_State *L) {
+#ifdef ANDROID
 	const char *type = lua_tostring(L, 1);
 	
 	Overlay *overlay = NULL;
@@ -399,10 +405,17 @@ int knPushOverlay(lua_State *L) {
 	}
 	
 	return 1;
+#else
+	return luaL_error(L, "Overlays are not supported on PC");
+#endif
 }
 
 int knPopOverlay(lua_State *L) {
+#ifdef ANDROID
 	OverlayManagerPop(&gOverlayMan);
+#else
+	return luaL_error(L, "Overlays are not supported on PC");
+#endif
 	
 	return 0;
 }
@@ -419,6 +432,7 @@ int knEnableOverlay(lua_State *L) {
  * Boilerplate overlay init and hooking code
  * ============================================================================
  */
+#ifdef ANDROID
 bool (*QiFileInputStream_open)(QiFileInputStream *this, const char *path);
 
 static void katielib_remove_suffix(char * restrict str, const char * restrict suffix) {
@@ -458,3 +472,8 @@ const char *KNInitOverlay(void) {
 	
 	return NULL;
 }
+#else
+const char *KNInitOverlay(void) {
+	return NULL;
+}
+#endif

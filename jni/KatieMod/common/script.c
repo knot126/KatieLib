@@ -35,12 +35,10 @@ int luaL_openlibs_hook(lua_State *script) {
 		// some libs from luaL_openlibs, so just load each manually when using
 		// the built-in copy to re-enable everything.
 		LOAD_CORE_LIB(script, "", luaopen_base);
-#ifdef ANDROID
 		LOAD_CORE_LIB(script, LUA_LOADLIBNAME, luaopen_package);
 		LOAD_CORE_LIB(script, LUA_IOLIBNAME, luaopen_io);
 		LOAD_CORE_LIB(script, LUA_OSLIBNAME, luaopen_os);
 		LOAD_CORE_LIB(script, LUA_DBLIBNAME, luaopen_debug);
-#endif
 		LOAD_CORE_LIB(script, LUA_TABLIBNAME, luaopen_table);
 		LOAD_CORE_LIB(script, LUA_STRLIBNAME, luaopen_string);
 		LOAD_CORE_LIB(script, LUA_MATHLIBNAME, luaopen_math);

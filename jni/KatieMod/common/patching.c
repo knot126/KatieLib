@@ -114,13 +114,14 @@ int knAddress(lua_State *script) {
 
 #ifdef ANDROID
 #include "patch_insert.c"
+#endif
 
 int knInsertCode(lua_State *script) {
 	/**
 	 * knInsertCode(location: address, code: string): string
-	 * 
 	 */
 	
+#if defined(__arm__) || defined(__aarch64__)
 	uint32_t *pc = kt_checkaddr(script, 1);
 	
 	size_t code_size;
@@ -130,16 +131,17 @@ int knInsertCode(lua_State *script) {
 	
 	lua_pushlstring(script, (void *)orig, 4);
 	return 1;
-}
+#else
+	return luaL_error(script, "knInsertCode is not implemented on this platform");
 #endif
+}
+
 
 int knEnablePatching(lua_State *script) {
 	knRegisterFunc(script, knPatch);
 	knRegisterFunc(script, knPeek);
 	knRegisterFunc(script, knAddress);
-#ifdef ANDROID
 	knRegisterFunc(script, knInsertCode);
-#endif
 	
 	return 0;
 }

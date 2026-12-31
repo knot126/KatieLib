@@ -14,7 +14,11 @@ int knGetDeviceHz(lua_State *script) {
 	 * Get the native refresh rate for the default display.
 	 */
 	
+#ifdef ANDROID
 	lua_pushnumber(script, KNGetRefreshRate());
+#else
+	lua_pushnumber(script, 60.0);
+#endif
 	return 1;
 }
 
@@ -37,6 +41,7 @@ int knSetFrameRate(lua_State *script) {
 	 */
 	
 #if defined(__aarch64__)
+#error "what the fuck are you doing sir"
 	int argc = lua_gettop(script);
 	
 	float targetFPS;

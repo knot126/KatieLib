@@ -29,7 +29,7 @@ def load_config(target='linux'):
 CONFIG = load_config()
 
 def main():
-	build_core.regenerate('pc')
+	build_core.regenerate()
 	
 	os.system(f"{CONFIG.get('compiler')} -fpic -shared -Xlinker --Bsymbolic -Xlinker --unresolved-symbols=report-all -m32 -g -I{CONFIG.get('yiploader_include')} -o '{CONFIG.get('output_dir')}/{CONFIG.get('filename')}' {' '.join([f'jni/KatieMod/{f}' for f in CONFIG.get('files')])} -lm")
 

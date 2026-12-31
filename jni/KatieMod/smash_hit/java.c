@@ -13,6 +13,7 @@
 }
 
 int knJavaCommand(lua_State *script) {
+#ifdef ANDROID
 	KNLoadFunc(QiString, _Z11javaCommandRK8QiString, (QiString *command));
 	
 	const char *cmd = lua_tostring(script, 1);
@@ -20,6 +21,9 @@ int knJavaCommand(lua_State *script) {
 	QiString qCmd = MakeQiString(cmd);
 	QiString result = _Z11javaCommandRK8QiString(&qCmd);
 	lua_pushstring(script, result.data ? result.data : result.cached);
+#else
+	lua_pushstring(script, "");
+#endif
 	return 1;
 }
 
