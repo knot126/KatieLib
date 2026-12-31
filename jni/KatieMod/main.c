@@ -35,8 +35,8 @@ ModuleInitFunc submod_init_functions[] = {
 	KNInitDatabase,
 #ifdef ANDROID
 	KNInitAntitamper,
-	KNInitOverlay,
 #endif
+	KNInitOverlay,
 	KNInitShutdown,
 	KNInitKeyboard,
 	KNInitEvents,
