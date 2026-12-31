@@ -27,6 +27,9 @@ Assets
    manager. It will always use the real asset directory's contents.
 
    Raises an error when any error is encountered.
-
+   
+   .. warning:: This function isn't implemented on PC and always raises an error.
+   
+   .. version-deprecated:: 24
    .. version-added:: 17
-      
+   

@@ -57,6 +57,17 @@ typedef uint8_t shortop_t;
 #define KN_ARCH_STRING "unknown"
 #endif
 
+#ifdef ANDROID
+#define KN_OS_STRING "android"
+#define KN_IS_PC 0
+#elif defined(_WIN32)
+#define KN_OS_STRING "windows"
+#define KN_IS_PC 1
+#elif defined(__linux__)
+#define KN_OS_STRING "linux"
+#define KN_IS_PC 1
+#endif
+
 extern Leaf *gLeaf;
 extern struct android_app *gApp;
 

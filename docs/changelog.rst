@@ -2,6 +2,15 @@
 Changelog
 =========
 
+Release 24
+----------
+
+*Upcoming*
+
+- Initial support for Windows and Linux
+- Added :func:`knSystemName` and :func:`knIsOnPC`
+- Updated to depend on YipLoader 0.2.0
+
 Release 23
 ----------
 

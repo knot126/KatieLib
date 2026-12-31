@@ -4,6 +4,8 @@ Framerate Adjustment (*Smash Hit*)
 .. function:: knGetDeviceHz()
 
    Get the refresh rate of the device’s default display in hertz.
+   
+   .. note:: This function is not yet implemented on PC and always returns 60.
 
    .. version-added:: 13
 

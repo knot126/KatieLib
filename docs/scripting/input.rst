@@ -16,6 +16,11 @@ current input handling is too limiting.
    the input is present for the full frame. Calling from the normal ``draw()`` or
    ``frame()`` functions is unlikely to give good results.
 
+.. note::
+   
+   On PC, controller (button) and mouse input are not currently available, and
+   keyboard input requires an additional mod.
+
 Touch
 =====
 

@@ -18,7 +18,30 @@ int knSystemAbi(lua_State *script) {
 	 */
 	
 	lua_pushstring(script, KN_ARCH_STRING);
+	return 1;
+}
+
+int knSystemName(lua_State *script) {
+	/**
+	 * os_name = knSystemName()
+	 * 
+	 * Return the name of the current OS.
+	 * 
+	 * - Android is "android"
+	 * - Windows is "windows"
+	 * - Linux is "linux"
+	 */
 	
+	lua_pushstring(script, KN_OS_STRING);
+	return 1;
+}
+
+int knIsOnPC(lua_State *script) {
+	/**
+	 * Return true if the current platform is a PC platform.
+	 */
+	
+	lua_pushboolean(script, KN_IS_PC);
 	return 1;
 }
 
@@ -101,6 +124,8 @@ int knInclude(lua_State *script) {
 
 int knEnableSystem(lua_State *script) {
 	knRegisterFunc(script, knSystemAbi);
+	knRegisterFunc(script, knSystemName);
+	knRegisterFunc(script, knIsOnPC);
 	knRegisterFunc(script, knGetShimVersion);
 	knRegisterFunc(script, knGetAppVersion);
 	knRegisterFunc(script, knGetAppSdk);

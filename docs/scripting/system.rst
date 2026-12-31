@@ -4,18 +4,39 @@ System and Misc utilities
 .. function:: knSystemAbi(): string
 
    Returns the CPU/ABI that this system is using as a string. This is the
-   same as what Android considers to be the canonical architecture name.
+   same as what Android considers to be the ABI name.
 
    ============= ===============
    Archicture    Result value
    ============= ===============
-   64-bit ARM v8 ``arm64-v8a``
    32-bit ARM v7 ``armeabi-v7a``
-   Intel i386*   ``x86``
-   AMD64*        ``x86_64``
+   64-bit ARM v8 ``arm64-v8a``
+   32-bit x86    ``x86``
+   64-bit x86*   ``x86_64``
    ============= ===============
    
-   \* Not currently supported
+   \*Not currently supported
+
+.. function:: knSystemName(): string
+   
+   Returns the name of the Operating System the game is currently running on.
+   This can be used to find the real platform the game is running on, since
+   :code:`mgGet("game.platform")` will still identify as Android.
+   
+   ============= ===============
+   OS            Result value
+   ============= ===============
+   Android       ``android``
+   Windows       ``windows``
+   GNU/Linux     ``linux``
+   ============= ===============
+   
+   .. version-added:: 24
+
+.. function:: knIsOnPC(): boolean
+   
+   Returns ``true`` if the player is on a PC platform (Linux and Windows) and
+   ``false`` if not.
 
 .. function:: knGetShimVersion(): string
 
@@ -146,3 +167,6 @@ System and Misc utilities
    - ``storeenabled`` - is playstore enabled?
    - (a lot of other stuff that's mostly boring and broken now that google play is dead)
    - ``gpcp`` - get package code path (path to the apk on real file system)
+   
+   .. note:: This function is not implemented on PC and always returns an empty
+             string.
